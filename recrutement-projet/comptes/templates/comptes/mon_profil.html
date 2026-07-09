@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<div class="bg-white p-4 rounded-3 shadow-sm" style="max-width:700px;margin:auto;">
+    <h1 class="h4 mb-3">Mon profil candidat</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </form>
+</div>
+{% endblock %}

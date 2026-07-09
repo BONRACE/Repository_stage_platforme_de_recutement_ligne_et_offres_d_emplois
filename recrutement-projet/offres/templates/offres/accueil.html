@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Accueil - RecrutePlus{% endblock %}
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="display-6 fw-bold" style="color:#1E2761;">Trouvez votre prochain emploi,<br>ou le bon candidat.</h1>
+    <p class="lead">RecrutePlus met en relation candidats et recruteurs, simplement et en toute sécurité.</p>
+    <a href="{% url 'liste_offres' %}" class="btn btn-primary btn-lg me-2">Voir les offres</a>
+    <a href="{% url 'inscription_choix' %}" class="btn btn-outline-primary btn-lg">Créer un compte</a>
+</div>
+
+<h2 class="h4 mb-3">Dernières offres publiées</h2>
+<div class="row g-3">
+    {% for offre in dernieres_offres %}
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">{{ offre.titre }}</h5>
+                <p class="card-subtitle text-muted mb-2">{{ offre.ville }} — {{ offre.get_type_contrat_display }}</p>
+                <a href="{% url 'detail_offre' offre.pk %}" class="btn btn-sm btn-outline-primary">Voir l'offre</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Aucune offre publiée pour le moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

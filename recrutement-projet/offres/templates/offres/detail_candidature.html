@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Candidature de {{ candidature.candidat }}{% endblock %}
+{% block content %}
+<div class="bg-white p-4 rounded-3 shadow-sm" style="max-width:750px;margin:auto;">
+    <h1 class="h4">Candidature de {{ candidature.candidat.get_full_name|default:candidature.candidat.username }}</h1>
+    <p class="text-muted">Pour l'offre : {{ candidature.offre.titre }}</p>
+
+    {% with profil=candidature.candidat.profil_candidat %}
+    {% if profil %}
+        <h5 class="mt-3">Profil</h5>
+        <p><strong>Titre :</strong> {{ profil.titre_professionnel|default:"—" }}</p>
+        <p><strong>Ville :</strong> {{ profil.ville|default:"—" }}</p>
+        <p><strong>Compétences :</strong> {{ profil.competences|default:"—" }}</p>
+        <p><strong>Expériences :</strong><br>{{ profil.experiences|default:"—"|linebreaks }}</p>
+    {% endif %}
+    {% endwith %}
+
+    <h5 class="mt-3">Lettre de motivation</h5>
+    <p style="white-space: pre-line;">{{ candidature.lettre_motivation|default:"Aucune lettre fournie." }}</p>
+
+    <a href="{{ candidature.cv.url }}" target="_blank" class="btn btn-outline-primary mb-3">Télécharger le CV</a>
+
+    <hr>
+    <h5>Changer le statut</h5>
+    <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <select name="statut" class="form-select">
+            {% for value, label in candidature.Statut.choices %}
+                <option value="{{ value }}" {% if candidature.statut == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Mettre à jour</button>
+    </form>
+</div>
+{% endblock %}

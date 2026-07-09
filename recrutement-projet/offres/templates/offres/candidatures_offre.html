@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Candidatures - {{ offre.titre }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Candidatures reçues pour : {{ offre.titre }}</h1>
+<div class="bg-white rounded-3 shadow-sm p-3">
+<table class="table align-middle">
+    <thead><tr><th>Candidat</th><th>Date</th><th>Statut</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for c in candidatures %}
+        <tr>
+            <td>{{ c.candidat.get_full_name|default:c.candidat.username }}</td>
+            <td>{{ c.date_candidature|date:"d/m/Y" }}</td>
+            <td>
+                {% if c.statut == 'acceptee' %}<span class="badge bg-success">{{ c.get_statut_display }}</span>
+                {% elif c.statut == 'refusee' %}<span class="badge bg-danger">{{ c.get_statut_display }}</span>
+                {% else %}<span class="badge bg-secondary">{{ c.get_statut_display }}</span>{% endif %}
+            </td>
+            <td><a href="{% url 'detail_candidature' c.pk %}" class="btn btn-sm btn-outline-primary">Voir le détail</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4" class="text-muted">Aucune candidature reçue pour cette offre.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

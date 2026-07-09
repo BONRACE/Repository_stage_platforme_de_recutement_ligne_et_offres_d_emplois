@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Inscription{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4 text-center">Vous êtes...</h1>
+<div class="row justify-content-center g-3">
+    <div class="col-md-4">
+        <a href="{% url 'inscription_candidat' %}" class="text-decoration-none">
+            <div class="card text-center p-4 shadow-sm h-100">
+                <h5>Candidat</h5>
+                <p class="text-muted">Je recherche un emploi et souhaite postuler à des offres.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'inscription_recruteur' %}" class="text-decoration-none">
+            <div class="card text-center p-4 shadow-sm h-100">
+                <h5>Recruteur</h5>
+                <p class="text-muted">Je souhaite publier des offres et gérer des candidatures.</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

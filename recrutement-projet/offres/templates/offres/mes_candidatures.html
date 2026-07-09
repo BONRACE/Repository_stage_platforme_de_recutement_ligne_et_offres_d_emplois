@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Mes candidatures{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Mes candidatures</h1>
+<div class="bg-white rounded-3 shadow-sm p-3">
+<table class="table">
+    <thead><tr><th>Offre</th><th>Ville</th><th>Date</th><th>Statut</th></tr></thead>
+    <tbody>
+    {% for c in candidatures %}
+        <tr>
+            <td><a href="{% url 'detail_offre' c.offre.pk %}">{{ c.offre.titre }}</a></td>
+            <td>{{ c.offre.ville }}</td>
+            <td>{{ c.date_candidature|date:"d/m/Y" }}</td>
+            <td>
+                {% if c.statut == 'acceptee' %}<span class="badge bg-success">{{ c.get_statut_display }}</span>
+                {% elif c.statut == 'refusee' %}<span class="badge bg-danger">{{ c.get_statut_display }}</span>
+                {% else %}<span class="badge bg-secondary">{{ c.get_statut_display }}</span>{% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4" class="text-muted">Vous n'avez postulé à aucune offre pour le moment.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

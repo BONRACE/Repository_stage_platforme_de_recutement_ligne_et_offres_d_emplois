@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'creation' %}Publier une offre{% else %}Modifier l'offre{% endif %}{% endblock %}
+{% block content %}
+<div class="bg-white p-4 rounded-3 shadow-sm" style="max-width:800px;margin:auto;">
+    <h1 class="h4 mb-3">{% if mode == 'creation' %}Publier une nouvelle offre{% else %}Modifier l'offre{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3"><label class="form-label">Titre</label>{{ form.titre }}</div>
+        <div class="mb-3"><label class="form-label">Description</label>{{ form.description }}</div>
+        <div class="mb-3"><label class="form-label">Compétences requises</label>{{ form.competences_requises }}</div>
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Ville</label>{{ form.ville }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Secteur</label>{{ form.secteur }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Type de contrat</label>{{ form.type_contrat }}</div>
+            <div class="col-md-6 mb-3"><label class="form-label">Salaire</label>{{ form.salaire }}</div>
+        </div>
+        <div class="mb-3"><label class="form-label">Statut</label>{{ form.statut }}</div>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </form>
+</div>
+{% endblock %}

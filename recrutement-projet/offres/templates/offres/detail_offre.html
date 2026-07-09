@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ offre.titre }} - RecrutePlus{% endblock %}
+{% block content %}
+<div class="bg-white p-4 rounded-3 shadow-sm">
+    <h1 class="h3">{{ offre.titre }}</h1>
+    <p class="text-muted">{{ offre.ville }} — {{ offre.get_type_contrat_display }} — Publiée le {{ offre.date_publication|date:"d/m/Y" }}</p>
+    {% if offre.salaire %}<p><strong>Salaire :</strong> {{ offre.salaire }}</p>{% endif %}
+
+    <h5 class="mt-4">Description</h5>
+    <p style="white-space: pre-line;">{{ offre.description }}</p>
+
+    {% if offre.competences_requises %}
+    <h5 class="mt-4">Compétences requises</h5>
+    <p>{{ offre.competences_requises }}</p>
+    {% endif %}
+
+    <hr>
+    {% if user.is_authenticated and user.est_candidat %}
+        {% if deja_postule %}
+            <button class="btn btn-secondary" disabled>Vous avez déjà postulé</button>
+        {% else %}
+            <a href="{% url 'postuler' offre.pk %}" class="btn btn-primary">Postuler à cette offre</a>
+        {% endif %}
+    {% elif not user.is_authenticated %}
+        <a href="{% url 'connexion' %}" class="btn btn-primary">Connectez-vous pour postuler</a>
+    {% endif %}
+</div>
+{% endblock %}
