@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Statistiques - RecrutePlus{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Statistiques de la plateforme</h1>
+
+<!-- Chiffres clés -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="fs-2 fw-bold" style="color:#1E2761;">{{ nb_candidats }}</div>
+            <div class="text-muted">Candidats inscrits</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="fs-2 fw-bold" style="color:#1E2761;">{{ nb_recruteurs }}</div>
+            <div class="text-muted">Recruteurs inscrits</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="fs-2 fw-bold text-success">{{ nb_acceptees }}</div>
+            <div class="text-muted">Candidatures acceptées</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="fs-2 fw-bold text-danger">{{ nb_non_acceptees }}</div>
+            <div class="text-muted">Candidatures non acceptées</div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h6 class="text-center mb-3">Candidats vs Recruteurs</h6>
+            <canvas id="graphUtilisateurs"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h6 class="text-center mb-3">Candidatures par statut</h6>
+            <canvas id="graphStatuts"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h6 class="text-center mb-3">Acceptées vs Non acceptées</h6>
+            <canvas id="graphAcceptation"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Classement des offres -->
+<div class="card shadow-sm p-3">
+    <h5 class="mb-3">Classement des offres les plus demandées</h5>
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Offre</th>
+                <th>Ville</th>
+                <th>Type de contrat</th>
+                <th>Candidatures reçues</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for offre in offres_classees %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><a href="{% url 'detail_offre' offre.pk %}">{{ offre.titre }}</a></td>
+                <td>{{ offre.ville }}</td>
+                <td>{{ offre.get_type_contrat_display }}</td>
+                <td><span class="badge bg-primary">{{ offre.nb_candidatures }}</span></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-muted">Aucune offre pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    const donneesUtilisateurs = {{ donnees_utilisateurs_json|safe }};
+    const donneesStatuts = {{ donnees_statuts_json|safe }};
+    const donneesAcceptation = {{ donnees_acceptation_json|safe }};
+
+    new Chart(document.getElementById('graphUtilisateurs'), {
+        type: 'pie',
+        data: {
+            labels: donneesUtilisateurs.labels,
+            datasets: [{
+                data: donneesUtilisateurs.data,
+                backgroundColor: ['#1E2761', '#E3B23C'],
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('graphStatuts'), {
+        type: 'bar',
+        data: {
+            labels: donneesStatuts.labels,
+            datasets: [{
+                label: 'Candidatures',
+                data: donneesStatuts.data,
+                backgroundColor: ['#8896C4', '#5B6472', '#28a745', '#dc3545'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+
+    new Chart(document.getElementById('graphAcceptation'), {
+        type: 'doughnut',
+        data: {
+            labels: donneesAcceptation.labels,
+            datasets: [{
+                data: donneesAcceptation.data,
+                backgroundColor: ['#28a745', '#dc3545'],
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+{% endblock %}

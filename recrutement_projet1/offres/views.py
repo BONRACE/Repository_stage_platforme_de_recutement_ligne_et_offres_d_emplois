@@ -1,0 +1,226 @@
+import json
+
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db.models import Q
+from django.shortcuts import render, redirect, get_object_or_404
+
+from .forms import OffreForm, CandidatureForm, RechercheOffreForm
+from .models import Offre, Candidature
+
+
+def accueil(request):
+    dernieres_offres = Offre.objects.filter(statut=Offre.Statut.ACTIVE)[:6]
+    return render(request, 'offres/accueil.html', {'dernieres_offres': dernieres_offres})
+
+
+def statistiques(request):
+    """Page de statistiques : candidats, recruteurs et candidatures, basée sur la base de données."""
+    Utilisateur = get_user_model()
+
+    nb_candidats = Utilisateur.objects.filter(role=Utilisateur.Role.CANDIDAT).count()
+    nb_recruteurs = Utilisateur.objects.filter(role=Utilisateur.Role.RECRUTEUR).count()
+    nb_offres_actives = Offre.objects.filter(statut=Offre.Statut.ACTIVE).count()
+    nb_offres_cloturees = Offre.objects.filter(statut=Offre.Statut.CLOTUREE).count()
+
+    total_candidatures = Candidature.objects.count()
+    nb_en_attente = Candidature.objects.filter(statut=Candidature.Statut.EN_ATTENTE).count()
+    nb_vues = Candidature.objects.filter(statut=Candidature.Statut.VUE).count()
+    nb_acceptees = Candidature.objects.filter(statut=Candidature.Statut.ACCEPTEE).count()
+    nb_refusees = Candidature.objects.filter(statut=Candidature.Statut.REFUSEE).count()
+    nb_non_acceptees = total_candidatures - nb_acceptees
+
+    # Classement des offres les plus demandées (top 5 par nombre de candidatures)
+    offres_classees = sorted(
+        Offre.objects.all(), key=lambda o: o.nb_candidatures, reverse=True
+    )[:5]
+
+    context = {
+        'nb_candidats': nb_candidats,
+        'nb_recruteurs': nb_recruteurs,
+        'nb_offres_actives': nb_offres_actives,
+        'nb_offres_cloturees': nb_offres_cloturees,
+        'total_candidatures': total_candidatures,
+        'nb_acceptees': nb_acceptees,
+        'nb_non_acceptees': nb_non_acceptees,
+        'offres_classees': offres_classees,
+        # Données prêtes pour Chart.js (sérialisées en JSON)
+        'donnees_utilisateurs_json': json.dumps({
+            'labels': ['Candidats', 'Recruteurs'],
+            'data': [nb_candidats, nb_recruteurs],
+        }),
+        'donnees_statuts_json': json.dumps({
+            'labels': ['En attente', 'Vue', 'Acceptée', 'Refusée'],
+            'data': [nb_en_attente, nb_vues, nb_acceptees, nb_refusees],
+        }),
+        'donnees_acceptation_json': json.dumps({
+            'labels': ['Acceptées', 'Non acceptées'],
+            'data': [nb_acceptees, nb_non_acceptees],
+        }),
+    }
+    return render(request, 'offres/statistiques.html', context)
+
+
+# ---------------------------------------------------------------------
+# CÔTÉ CANDIDAT
+# ---------------------------------------------------------------------
+
+def liste_offres(request):
+    offres = Offre.objects.filter(statut=Offre.Statut.ACTIVE)
+    form = RechercheOffreForm(request.GET or None)
+
+    if form.is_valid():
+        q = form.cleaned_data.get('q')
+        ville = form.cleaned_data.get('ville')
+        type_contrat = form.cleaned_data.get('type_contrat')
+
+        if q:
+            offres = offres.filter(
+                Q(titre__icontains=q) | Q(description__icontains=q) |
+                Q(competences_requises__icontains=q)
+            )
+        if ville:
+            offres = offres.filter(ville__icontains=ville)
+        if type_contrat:
+            offres = offres.filter(type_contrat=type_contrat)
+
+    return render(request, 'offres/liste_offres.html', {'offres': offres, 'form': form})
+
+
+def detail_offre(request, pk):
+    offre = get_object_or_404(Offre, pk=pk)
+    offre.nb_vues += 1
+    offre.save(update_fields=['nb_vues'])
+
+    deja_postule = False
+    if request.user.is_authenticated and request.user.est_candidat:
+        deja_postule = Candidature.objects.filter(offre=offre, candidat=request.user).exists()
+
+    return render(request, 'offres/detail_offre.html', {'offre': offre, 'deja_postule': deja_postule})
+
+
+@login_required
+def postuler(request, pk):
+    offre = get_object_or_404(Offre, pk=pk)
+
+    if not request.user.est_candidat:
+        messages.error(request, "Seuls les candidats peuvent postuler à une offre.")
+        return redirect('detail_offre', pk=pk)
+
+    if Candidature.objects.filter(offre=offre, candidat=request.user).exists():
+        messages.warning(request, "Vous avez déjà postulé à cette offre.")
+        return redirect('detail_offre', pk=pk)
+
+    if request.method == 'POST':
+        form = CandidatureForm(request.POST, request.FILES)
+        if form.is_valid():
+            candidature = form.save(commit=False)
+            candidature.offre = offre
+            candidature.candidat = request.user
+            candidature.save()
+            messages.success(request, "Votre candidature a bien été envoyée !")
+            return redirect('mes_candidatures')
+    else:
+        form = CandidatureForm()
+
+    return render(request, 'offres/postuler.html', {'form': form, 'offre': offre})
+
+
+@login_required
+def mes_candidatures(request):
+    if not request.user.est_candidat:
+        messages.error(request, "Cette page est réservée aux candidats.")
+        return redirect('accueil')
+
+    candidatures = Candidature.objects.filter(candidat=request.user).select_related('offre')
+    return render(request, 'offres/mes_candidatures.html', {'candidatures': candidatures})
+
+
+# ---------------------------------------------------------------------
+# CÔTÉ RECRUTEUR
+# ---------------------------------------------------------------------
+
+def _verifier_recruteur(request):
+    if not request.user.est_recruteur:
+        raise PermissionDenied("Cette page est réservée aux recruteurs.")
+
+
+@login_required
+def tableau_bord_recruteur(request):
+    _verifier_recruteur(request)
+    offres = Offre.objects.filter(recruteur=request.user)
+    return render(request, 'offres/tableau_bord_recruteur.html', {'offres': offres})
+
+
+@login_required
+def creer_offre(request):
+    _verifier_recruteur(request)
+
+    if request.method == 'POST':
+        form = OffreForm(request.POST)
+        if form.is_valid():
+            offre = form.save(commit=False)
+            offre.recruteur = request.user
+            offre.save()
+            messages.success(request, "Offre publiée avec succès.")
+            return redirect('tableau_bord_recruteur')
+    else:
+        form = OffreForm()
+
+    return render(request, 'offres/form_offre.html', {'form': form, 'mode': 'creation'})
+
+
+@login_required
+def modifier_offre(request, pk):
+    _verifier_recruteur(request)
+    offre = get_object_or_404(Offre, pk=pk, recruteur=request.user)
+
+    if request.method == 'POST':
+        form = OffreForm(request.POST, instance=offre)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Offre mise à jour.")
+            return redirect('tableau_bord_recruteur')
+    else:
+        form = OffreForm(instance=offre)
+
+    return render(request, 'offres/form_offre.html', {'form': form, 'mode': 'modification', 'offre': offre})
+
+
+@login_required
+def supprimer_offre(request, pk):
+    _verifier_recruteur(request)
+    offre = get_object_or_404(Offre, pk=pk, recruteur=request.user)
+
+    if request.method == 'POST':
+        offre.delete()
+        messages.success(request, "Offre supprimée.")
+        return redirect('tableau_bord_recruteur')
+
+    return render(request, 'offres/confirmer_suppression.html', {'offre': offre})
+
+
+@login_required
+def candidatures_offre(request, pk):
+    _verifier_recruteur(request)
+    offre = get_object_or_404(Offre, pk=pk, recruteur=request.user)
+    candidatures = offre.candidatures.select_related('candidat')
+    return render(request, 'offres/candidatures_offre.html', {'offre': offre, 'candidatures': candidatures})
+
+
+@login_required
+def detail_candidature(request, pk):
+    _verifier_recruteur(request)
+    candidature = get_object_or_404(Candidature, pk=pk, offre__recruteur=request.user)
+
+    if request.method == 'POST':
+        nouveau_statut = request.POST.get('statut')
+        if nouveau_statut in dict(Candidature.Statut.choices):
+            candidature.statut = nouveau_statut
+            candidature.save(update_fields=['statut', 'date_maj_statut'])
+            messages.success(request, "Statut de la candidature mis à jour.")
+            return redirect('detail_candidature', pk=pk)
+
+    return render(request, 'offres/detail_candidature.html', {'candidature': candidature})
