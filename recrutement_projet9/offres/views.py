@@ -12,8 +12,16 @@ from .models import Offre, Candidature
 
 
 def accueil(request):
+    Utilisateur = get_user_model()
     dernieres_offres = Offre.objects.filter(statut=Offre.Statut.ACTIVE)[:6]
-    return render(request, 'offres/accueil.html', {'dernieres_offres': dernieres_offres})
+    contexte = {
+        'dernieres_offres': dernieres_offres,
+        'nb_offres_actives': Offre.objects.filter(statut=Offre.Statut.ACTIVE).count(),
+        'nb_candidats': Utilisateur.objects.filter(role=Utilisateur.Role.CANDIDAT).count(),
+        'nb_recruteurs': Utilisateur.objects.filter(role=Utilisateur.Role.RECRUTEUR).count(),
+        'nb_candidatures': Candidature.objects.count(),
+    }
+    return render(request, 'offres/accueil.html', contexte)
 
 
 def statistiques(request):
@@ -151,7 +159,55 @@ def _verifier_recruteur(request):
 def tableau_bord_recruteur(request):
     _verifier_recruteur(request)
     offres = Offre.objects.filter(recruteur=request.user)
-    return render(request, 'offres/tableau_bord_recruteur.html', {'offres': offres})
+    nb_candidatures_total = Candidature.objects.filter(offre__recruteur=request.user).count()
+    return render(request, 'offres/tableau_bord_recruteur.html', {
+        'offres': offres,
+        'nb_candidatures_total': nb_candidatures_total,
+    })
+
+
+@login_required
+def candidatures_recruteur(request):
+    """Vue globale : toutes les candidatures reçues sur toutes les offres du recruteur,
+    avec boutons Accepter / Refuser directement dans la liste."""
+    _verifier_recruteur(request)
+    candidatures = (
+        Candidature.objects.filter(offre__recruteur=request.user)
+        .select_related('candidat', 'offre')
+        .order_by('-date_candidature')
+    )
+
+    statut_filtre = request.GET.get('statut')
+    if statut_filtre in dict(Candidature.Statut.choices):
+        candidatures = candidatures.filter(statut=statut_filtre)
+
+    return render(request, 'offres/candidatures_recruteur.html', {
+        'candidatures': candidatures,
+        'statut_filtre': statut_filtre,
+        'choix_statuts': Candidature.Statut.choices,
+    })
+
+
+@login_required
+def changer_statut_candidature(request, pk, statut):
+    """Accepter ou refuser une candidature en un clic, depuis n'importe quelle liste."""
+    _verifier_recruteur(request)
+    candidature = get_object_or_404(Candidature, pk=pk, offre__recruteur=request.user)
+
+    if statut not in dict(Candidature.Statut.choices):
+        messages.error(request, "Statut invalide.")
+    elif request.method == 'POST':
+        candidature.statut = statut
+        candidature.save(update_fields=['statut', 'date_maj_statut'])
+        if statut == Candidature.Statut.ACCEPTEE:
+            messages.success(request, f"Candidature de {candidature.candidat.get_full_name() or candidature.candidat.username} acceptée.")
+        elif statut == Candidature.Statut.REFUSEE:
+            messages.info(request, f"Candidature de {candidature.candidat.get_full_name() or candidature.candidat.username} refusée.")
+        else:
+            messages.success(request, "Statut de la candidature mis à jour.")
+
+    suivant = request.POST.get('next') or request.META.get('HTTP_REFERER') or 'candidatures_recruteur'
+    return redirect(suivant)
 
 
 @login_required

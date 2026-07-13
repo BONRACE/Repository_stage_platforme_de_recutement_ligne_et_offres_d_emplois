@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Statistiques - RecrutePlus{% endblock %}
+{% block title %}Statistiques - JobBoard Bénin{% endblock %}
 {% block content %}
 <h1 class="h3 mb-4">Statistiques de la plateforme</h1>
 
@@ -7,13 +7,13 @@
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <div class="card shadow-sm text-center p-3 h-100">
-            <div class="fs-2 fw-bold" style="color:#1E2761;">{{ nb_candidats }}</div>
+            <div class="fs-2 fw-bold" style="color:#0B4A32;">{{ nb_candidats }}</div>
             <div class="text-muted">Candidats inscrits</div>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card shadow-sm text-center p-3 h-100">
-            <div class="fs-2 fw-bold" style="color:#1E2761;">{{ nb_recruteurs }}</div>
+            <div class="fs-2 fw-bold" style="color:#0B4A32;">{{ nb_recruteurs }}</div>
             <div class="text-muted">Recruteurs inscrits</div>
         </div>
     </div>
@@ -94,7 +94,7 @@
             labels: donneesUtilisateurs.labels,
             datasets: [{
                 data: donneesUtilisateurs.data,
-                backgroundColor: ['#1E2761', '#E3B23C'],
+                backgroundColor: ['#0B4A32', '#D4A62F'],
             }]
         },
         options: { responsive: true, plugins: { legend: { position: 'bottom' } } }

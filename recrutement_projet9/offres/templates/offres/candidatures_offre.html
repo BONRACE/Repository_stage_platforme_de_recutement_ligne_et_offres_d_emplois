@@ -15,7 +15,19 @@
                 {% elif c.statut == 'refusee' %}<span class="badge bg-danger">{{ c.get_statut_display }}</span>
                 {% else %}<span class="badge bg-secondary">{{ c.get_statut_display }}</span>{% endif %}
             </td>
-            <td><a href="{% url 'detail_candidature' c.pk %}" class="btn btn-sm btn-outline-primary">Voir le détail</a></td>
+            <td>
+                <div class="d-flex gap-1 flex-wrap">
+                    <a href="{% url 'detail_candidature' c.pk %}" class="btn btn-sm btn-outline-primary">Détails</a>
+                    <form method="post" action="{% url 'changer_statut_candidature' c.pk 'acceptee' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success" {% if c.statut == 'acceptee' %}disabled{% endif %}>✓ Accepter</button>
+                    </form>
+                    <form method="post" action="{% url 'changer_statut_candidature' c.pk 'refusee' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger" {% if c.statut == 'refusee' %}disabled{% endif %}>✕ Refuser</button>
+                    </form>
+                </div>
+            </td>
         </tr>
     {% empty %}
         <tr><td colspan="4" class="text-muted">Aucune candidature reçue pour cette offre.</td></tr>

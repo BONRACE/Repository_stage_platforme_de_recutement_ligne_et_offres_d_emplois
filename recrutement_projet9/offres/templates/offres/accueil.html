@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Accueil - JobBoard Bénin{% endblock %}
+
+{% block content %}
+<style>
+    /* ---- Hero : fond pleine largeur, technique full-bleed ---- */
+    .hero-section {
+        background: radial-gradient(circle at 15% 20%, #232c5c 0%, #141a3d 45%, #0f1330 100%);
+        margin-left: calc(-50vw + 50%);
+        margin-right: calc(-50vw + 50%);
+        width: 100vw;
+        margin-top: -1.5rem;
+        padding-top: 1rem;
+        overflow: hidden;
+        position: relative;
+    }
+    .hero-badge {
+        display: inline-block;
+        background: rgba(227, 178, 60, 0.12);
+        border: 1px solid rgba(227, 178, 60, 0.4);
+        color: #D4A62F;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        margin-bottom: 1.5rem;
+    }
+    .hero-title {
+        font-size: clamp(2.1rem, 4vw, 3.1rem);
+        font-weight: 800;
+        line-height: 1.15;
+        color: #F5F6FA;
+        margin-bottom: 1.25rem;
+    }
+    .hero-accent { color: #D4A62F; }
+    .hero-subtitle {
+        color: #AEB4D4;
+        font-size: 1.05rem;
+        max-width: 32rem;
+        margin-bottom: 2rem;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.75rem; }
+    .btn-hero-primary {
+        background: #D4A62F; color: #1a1f3d; font-weight: 700;
+        padding: 0.7rem 1.4rem; border-radius: 0.6rem; border: none;
+        text-decoration: none; display: inline-block;
+    }
+    .btn-hero-primary:hover { background: #cf9f2f; color: #1a1f3d; }
+    .btn-hero-secondary {
+        background: transparent; color: #F5F6FA; font-weight: 600;
+        padding: 0.7rem 1.4rem; border-radius: 0.6rem; border: 1px solid rgba(255,255,255,0.25);
+        text-decoration: none; display: inline-block;
+    }
+    .btn-hero-secondary:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+    .hero-tags span { color: #8B93BE; font-size: 0.85rem; }
+
+    /* ---- Mockup tableau de bord ---- */
+    .dash-mock {
+        background: #ffffff; border-radius: 1rem; padding: 1.4rem;
+        box-shadow: 0 30px 60px rgba(5, 8, 30, 0.45);
+        transform: perspective(1000px) rotateY(-3deg) rotateX(1deg);
+    }
+    .dash-mock-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .dash-mock-logo-img { width: 38px; height: 38px; border-radius: 0.6rem; object-fit: contain; background: #F4F7FD; padding: 4px; }
+    .dash-mock-title { font-weight: 700; color: #0B4A32; font-size: 1rem; }
+    .dash-mock-subtitle { color: #8B93BE; font-size: 0.8rem; }
+
+    .dash-mock-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-bottom: 1rem; }
+    .dash-stat { background: #F4F7FD; border-radius: 0.6rem; padding: 0.6rem 0.5rem; text-align: center; }
+    .dash-stat-label { font-size: 0.65rem; color: #8B93BE; margin-bottom: 0.15rem; }
+    .dash-stat-value { font-size: 1.15rem; font-weight: 800; color: #0B4A32; }
+
+    .dash-mock-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.75rem; }
+    .dash-mock-card { background: #F4F7FD; border-radius: 0.75rem; padding: 0.9rem; }
+    .dash-mock-card-title { font-size: 0.8rem; font-weight: 700; color: #0B4A32; margin-bottom: 0.6rem; }
+    .dash-offer-row { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid #E6E9F5; }
+    .dash-offer-row:last-child { border-bottom: none; }
+    .dash-offer-title { font-size: 0.8rem; font-weight: 600; color: #0B4A32; }
+    .dash-offer-meta { font-size: 0.7rem; color: #8B93BE; }
+    .dash-offer-badge { background: #DCF3E3; color: #1F9254; font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; }
+    .dash-empty { font-size: 0.75rem; color: #8B93BE; margin: 0; }
+
+    .dash-donut {
+        width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 0.75rem;
+        background: conic-gradient(#D4A62F 0% 40%, #0B4A32 40% 75%, #8896C4 75% 100%);
+        position: relative;
+    }
+    .dash-donut::after { content: ""; position: absolute; inset: 18px; background: #F4F7FD; border-radius: 50%; }
+    .dash-legend { list-style: none; padding: 0; margin: 0; font-size: 0.7rem; color: #5B6472; }
+    .dash-legend li { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-1 { background: #D4A62F; } .dot-2 { background: #0B4A32; } .dot-3 { background: #8896C4; }
+
+    /* ---- Fonctionnalités ---- */
+    .features-section { padding: 3.5rem 0 1.5rem; }
+    .feature-item { text-align: left; }
+    .feature-icon {
+        width: 48px; height: 48px; border-radius: 0.7rem; background: #FCEFD4;
+        display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 0.9rem;
+    }
+    .feature-title { font-size: 1rem; font-weight: 700; color: #0B4A32; margin-bottom: 0.4rem; }
+    .feature-text { font-size: 0.85rem; color: #5B6472; }
+
+    .section-heading { font-weight: 700; color: #0B4A32; margin-bottom: 1rem; }
+    .offer-card { border-left: 3px solid #D4A62F; }
+
+    @media (max-width: 991px) {
+        .dash-mock { transform: none; margin-top: 1.5rem; }
+        .hero-section { text-align: left; }
+    }
+</style>
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-5 py-5">
+            <!-- Colonne gauche : discours -->
+            <div class="col-lg-6">
+                <span class="hero-badge">✦ Plateforme de recrutement 100% béninoise</span>
+                <h1 class="hero-title">Recrutez mieux.<br>Postulez plus vite.<br><span class="hero-accent">Ici, à Cotonou.</span></h1>
+                <p class="hero-subtitle">
+                    JobBoard Bénin connecte les candidats et les recruteurs du Bénin sur une seule
+                    plateforme : recherche filtrée, candidature en un clic, suivi transparent.
+                </p>
+                <div class="hero-cta">
+                    <a href="{% url 'liste_offres' %}" class="btn btn-hero-primary">🔎 Voir les offres</a>
+                    <a href="{% url 'inscription_choix' %}" class="btn btn-hero-secondary">▷ Créer un compte</a>
+                </div>
+                <div class="hero-tags">
+                    <span>🎯 Matching précis</span>
+                    <span>⚡ Candidature rapide</span>
+                    <span>📊 Suivi en temps réel</span>
+                </div>
+            </div>
+
+            <!-- Colonne droite : mockup tableau de bord -->
+            <div class="col-lg-6">
+                <div class="dash-mock">
+                    <div class="dash-mock-header">
+                        <img src="{% static 'images/favicon-48.png' %}" alt="" class="dash-mock-logo-img">
+                        <div>
+                            <div class="dash-mock-title">Bonjour, Recruteur 👋</div>
+                            <div class="dash-mock-subtitle">Aperçu de vos recrutements</div>
+                        </div>
+                    </div>
+
+                    <div class="dash-mock-stats">
+                        <div class="dash-stat">
+                            <div class="dash-stat-label">Candidats inscrits</div>
+                            <div class="dash-stat-value">{{ nb_candidats }}</div>
+                        </div>
+                        <div class="dash-stat">
+                            <div class="dash-stat-label">Recruteurs</div>
+                            <div class="dash-stat-value">{{ nb_recruteurs }}</div>
+                        </div>
+                        <div class="dash-stat">
+                            <div class="dash-stat-label">Offres actives</div>
+                            <div class="dash-stat-value">{{ nb_offres_actives }}</div>
+                        </div>
+                        <div class="dash-stat">
+                            <div class="dash-stat-label">Candidatures</div>
+                            <div class="dash-stat-value">{{ nb_candidatures }}</div>
+                        </div>
+                    </div>
+
+                    <div class="dash-mock-row">
+                        <div class="dash-mock-card dash-mock-card-wide">
+                            <div class="dash-mock-card-title">Offres récentes</div>
+                            {% for offre in dernieres_offres|slice:":3" %}
+                            <div class="dash-offer-row">
+                                <div>
+                                    <div class="dash-offer-title">{{ offre.titre }}</div>
+                                    <div class="dash-offer-meta">{{ offre.ville }}</div>
+                                </div>
+                                <span class="dash-offer-badge">Active</span>
+                            </div>
+                            {% empty %}
+                            <p class="dash-empty">Aucune offre publiée pour l'instant.</p>
+                            {% endfor %}
+                        </div>
+                        <div class="dash-mock-card">
+                            <div class="dash-mock-card-title">Types de contrat</div>
+                            <div class="dash-donut" aria-hidden="true"></div>
+                            <ul class="dash-legend">
+                                <li><span class="dot dot-1"></span> Stage</li>
+                                <li><span class="dot dot-2"></span> CDI</li>
+                                <li><span class="dot dot-3"></span> Freelance</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="feature-item">
+                    <div class="feature-icon">🎯</div>
+                    <h3 class="feature-title">Recherche ciblée</h3>
+                    <p class="feature-text">Filtrez les offres par ville, secteur et type de contrat pour trouver ce qu'il vous faut, vite.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">Candidature en un clic</h3>
+                    <p class="feature-text">Un profil bien rempli suffit : postulez à une offre sans ressaisir vos informations.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-item">
+                    <div class="feature-icon">📍</div>
+                    <h3 class="feature-title">Suivi transparent</h3>
+                    <p class="feature-text">Suivez le statut de chaque candidature : en attente, vue, acceptée ou refusée.</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">Statistiques claires</h3>
+                    <p class="feature-text">Recruteurs et candidats accèdent à des chiffres réels sur l'activité de la plateforme.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <h2 class="section-heading">Dernières offres publiées</h2>
+    <div class="row g-3 mb-5">
+        {% for offre in dernieres_offres %}
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm offer-card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ offre.titre }}</h5>
+                    <p class="card-subtitle text-muted mb-2">{{ offre.ville }} — {{ offre.get_type_contrat_display }}</p>
+                    <a href="{% url 'detail_offre' offre.pk %}" class="btn btn-sm btn-outline-primary">Voir l'offre</a>
+                    {% if user.is_authenticated and user.est_candidat %}
+                        <a href="{% url 'postuler' offre.pk %}" class="btn btn-sm btn-primary">Postuler</a>
+                    {% elif not user.is_authenticated %}
+                        <a href="{% url 'connexion' %}?next={% url 'postuler' offre.pk %}" class="btn btn-sm btn-primary">Postuler</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">Aucune offre publiée pour le moment.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

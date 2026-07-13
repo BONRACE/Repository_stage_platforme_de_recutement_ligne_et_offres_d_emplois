@@ -13,6 +13,8 @@ urlpatterns = [
 
     # Côté recruteur
     path('recruteur/tableau-de-bord/', views.tableau_bord_recruteur, name='tableau_bord_recruteur'),
+    path('recruteur/candidatures/', views.candidatures_recruteur, name='candidatures_recruteur'),
+    path('recruteur/candidatures/<int:pk>/statut/<str:statut>/', views.changer_statut_candidature, name='changer_statut_candidature'),
     path('recruteur/offres/creer/', views.creer_offre, name='creer_offre'),
     path('recruteur/offres/<int:pk>/modifier/', views.modifier_offre, name='modifier_offre'),
     path('recruteur/offres/<int:pk>/supprimer/', views.supprimer_offre, name='supprimer_offre'),

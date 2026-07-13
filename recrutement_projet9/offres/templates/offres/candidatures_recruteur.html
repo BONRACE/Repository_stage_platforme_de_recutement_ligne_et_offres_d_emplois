@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Toutes les candidatures{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h1 class="h3 mb-0">Candidatures reçues</h1>
+    <a href="{% url 'tableau_bord_recruteur' %}" class="btn btn-outline-secondary btn-sm">← Retour au tableau de bord</a>
+</div>
+
+<!-- Filtres par statut -->
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    <a href="{% url 'candidatures_recruteur' %}" class="btn btn-sm {% if not statut_filtre %}btn-primary{% else %}btn-outline-primary{% endif %}">Toutes</a>
+    {% for valeur, libelle in choix_statuts %}
+        <a href="?statut={{ valeur }}" class="btn btn-sm {% if statut_filtre == valeur %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ libelle }}</a>
+    {% endfor %}
+</div>
+
+{% if candidatures %}
+<div class="bg-white rounded-3 shadow-sm">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Candidat</th>
+                <th>Offre</th>
+                <th>CV</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for c in candidatures %}
+            <tr>
+                <td>
+                    <strong>{{ c.candidat.get_full_name|default:c.candidat.username }}</strong><br>
+                    <small class="text-muted">{{ c.candidat.email }}</small>
+                    {% if c.candidat.profil_candidat.ville %}
+                        <br><small class="text-muted">📍 {{ c.candidat.profil_candidat.ville }}</small>
+                    {% endif %}
+                </td>
+                <td><a href="{% url 'detail_offre' c.offre.pk %}">{{ c.offre.titre }}</a></td>
+                <td>
+                    {% if c.cv %}
+                        <a href="{{ c.cv.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">📄 Voir</a>
+                    {% else %}
+                        <span class="text-muted small">—</span>
+                    {% endif %}
+                </td>
+                <td><small>{{ c.date_candidature|date:"d/m/Y" }}</small></td>
+                <td>
+                    {% if c.statut == 'en_attente' %}<span class="badge bg-warning text-dark">En attente</span>
+                    {% elif c.statut == 'vue' %}<span class="badge bg-info text-dark">Vue</span>
+                    {% elif c.statut == 'acceptee' %}<span class="badge bg-success">Acceptée</span>
+                    {% elif c.statut == 'refusee' %}<span class="badge bg-danger">Refusée</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-1 flex-wrap">
+                        <a href="{% url 'detail_candidature' c.pk %}" class="btn btn-sm btn-outline-secondary">Détails</a>
+                        <form method="post" action="{% url 'changer_statut_candidature' c.pk 'acceptee' %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'candidatures_recruteur' %}">
+                            <button type="submit" class="btn btn-sm btn-success" {% if c.statut == 'acceptee' %}disabled{% endif %}>✓ Accepter</button>
+                        </form>
+                        <form method="post" action="{% url 'changer_statut_candidature' c.pk 'refusee' %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'candidatures_recruteur' %}">
+                            <button type="submit" class="btn btn-sm btn-danger" {% if c.statut == 'refusee' %}disabled{% endif %}>✕ Refuser</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Aucune candidature {% if statut_filtre %}avec ce statut{% endif %} pour le moment.</p>
+{% endif %}
+{% endblock %}

@@ -88,7 +88,7 @@ recrutement-projet/
 
 ## 6. Prochaines étapes (voir cahier des charges)
 
-- [ ] Phase 5 — Notifications par email lors d'un changement de statut
+- [x] Phase 5 — Notifications par email lors d'un changement de statut
 - [ ] Phase 7 — Tests automatisés (`python manage.py test`)
 - [ ] Phase 8 — Déploiement (PostgreSQL, variables d'environnement, hébergement)
 
