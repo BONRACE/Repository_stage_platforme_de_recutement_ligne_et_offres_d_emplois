@@ -10,7 +10,7 @@ Application web développée en **Python / Django** permettant :
 
 ```bash
 # Se placer dans le dossier du projet
-cd recrutement-projet
+cd recrutement_projet9
 
 # Créer et activer l'environnement virtuel
 python3 -m venv venv
