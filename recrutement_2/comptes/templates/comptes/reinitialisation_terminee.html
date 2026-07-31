@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Mot de passe réinitialisé{% endblock %}
+{% block content %}
+<div class="bg-white p-4 rounded-3 shadow-sm text-center" style="max-width:450px;margin:auto;">
+    <div style="font-size:2.5rem;">✅</div>
+    <h1 class="h4 mb-3">Mot de passe mis à jour</h1>
+    <p class="text-muted">Ton mot de passe a été changé avec succès. Tu peux maintenant te connecter.</p>
+    <a href="{% url 'connexion' %}" class="btn btn-primary mt-2">Se connecter</a>
+</div>
+{% endblock %}

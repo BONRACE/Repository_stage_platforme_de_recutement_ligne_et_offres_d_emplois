@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from .models import Utilisateur, ProfilCandidat
+from .models import Utilisateur, ProfilCandidat, validateur_nom_utilisateur
 
 
 class BootstrapFormMixin:
@@ -17,6 +17,12 @@ class InscriptionCandidatForm(BootstrapFormMixin, UserCreationForm):
     first_name = forms.CharField(label="Prénom", max_length=100, required=True)
     last_name = forms.CharField(label="Nom", max_length=100, required=True)
     telephone = forms.CharField(max_length=20, required=False)
+    username = forms.CharField(
+        label="Nom d'utilisateur",
+        max_length=150,
+        validators=[validateur_nom_utilisateur],
+        help_text="Lettres, chiffres et underscore (_) uniquement. Pas d'espace ni d'accent.",
+    )
 
     class Meta:
         model = Utilisateur
@@ -36,6 +42,12 @@ class InscriptionRecruteurForm(BootstrapFormMixin, UserCreationForm):
     email = forms.EmailField(required=True)
     nom_entreprise = forms.CharField(label="Nom de l'entreprise", max_length=150, required=True)
     telephone = forms.CharField(max_length=20, required=False)
+    username = forms.CharField(
+        label="Nom d'utilisateur",
+        max_length=150,
+        validators=[validateur_nom_utilisateur],
+        help_text="Lettres, chiffres et underscore (_) uniquement. Pas d'espace ni d'accent.",
+    )
 
     class Meta:
         model = Utilisateur

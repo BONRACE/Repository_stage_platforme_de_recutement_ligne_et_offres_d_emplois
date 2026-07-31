@@ -128,6 +128,13 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Modèle utilisateur personnalisé (comptes.Utilisateur)
 AUTH_USER_MODEL = 'comptes.Utilisateur'
 
+# Emails : affichés dans le terminal en développement.
+# En production, remplace par un vrai backend SMTP (Gmail, SendGrid, Mailgun...).
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'JobBoard Bénin <no-reply@jobboard-benin.com>'
+# Durée de validité du lien de réinitialisation (en secondes) : 3 jours
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24 * 3
+
 # Clé de la table auto-incrémentée par défaut
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

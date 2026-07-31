@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Mot de passe oublié{% endblock %}
+{% block content %}
+<div class="bg-white p-4 rounded-3 shadow-sm" style="max-width:450px;margin:auto;">
+    <h1 class="h4 mb-3">Mot de passe oublié ?</h1>
+    <p class="text-muted small">Entre l'adresse email liée à ton compte. Si elle existe, tu recevras un lien pour réinitialiser ton mot de passe.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary w-100">Envoyer le lien de réinitialisation</button>
+    </form>
+    <p class="mt-3 text-center"><a href="{% url 'connexion' %}">← Retour à la connexion</a></p>
+</div>
+{% endblock %}

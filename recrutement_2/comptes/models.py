@@ -1,5 +1,12 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import RegexValidator
 from django.db import models
+
+
+validateur_nom_utilisateur = RegexValidator(
+    regex=r'^[a-zA-Z0-9_]+$',
+    message="Le nom d'utilisateur ne peut contenir que des lettres, chiffres et underscore (_) — pas d'espace ni de caractère spécial (@, ., -, etc.).",
+)
 
 
 class Utilisateur(AbstractUser):
@@ -13,6 +20,13 @@ class Utilisateur(AbstractUser):
         CANDIDAT = 'candidat', 'Candidat'
         RECRUTEUR = 'recruteur', 'Recruteur'
 
+    username = models.CharField(
+        max_length=150,
+        unique=True,
+        help_text="150 caractères maximum. Lettres, chiffres et underscore (_) uniquement.",
+        validators=[validateur_nom_utilisateur],
+        error_messages={'unique': "Ce nom d'utilisateur est déjà pris."},
+    )
     role = models.CharField(max_length=10, choices=Role.choices)
     telephone = models.CharField(max_length=20, blank=True)
 
