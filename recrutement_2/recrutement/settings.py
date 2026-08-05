@@ -22,8 +22,7 @@ SECRET_KEY = 'django-insecure-%n6^%0oii9^cm#95q54@$#!(fa4h9wj)zu09*xm7+5bm#_cfbw
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['.vercel.app', 'localhost', '127.0.0.1']
-
+ALLOWED_HOSTS = ['repository-stage-platforme-de-recutement.onrender.com', '127.0.0.1', 'localhost']
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
