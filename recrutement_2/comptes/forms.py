@@ -16,12 +16,12 @@ class InscriptionCandidatForm(BootstrapFormMixin, UserCreationForm):
     email = forms.EmailField(required=True)
     first_name = forms.CharField(label="Prénom", max_length=100, required=True)
     last_name = forms.CharField(label="Nom", max_length=100, required=True)
-    telephone = forms.CharField(max_length=20, required=False)
+    telephone = forms.CharField(max_length=10, required=False)
     username = forms.CharField(
         label="Nom d'utilisateur",
-        max_length=150,
+        max_length=100,
         validators=[validateur_nom_utilisateur],
-        help_text="Lettres, chiffres et underscore (_) uniquement. Pas d'espace ni d'accent.",
+        help_text="Lettres",
     )
 
     class Meta:
@@ -41,12 +41,12 @@ class InscriptionCandidatForm(BootstrapFormMixin, UserCreationForm):
 class InscriptionRecruteurForm(BootstrapFormMixin, UserCreationForm):
     email = forms.EmailField(required=True)
     nom_entreprise = forms.CharField(label="Nom de l'entreprise", max_length=150, required=True)
-    telephone = forms.CharField(max_length=20, required=False)
+    telephone = forms.CharField(max_length=10, required=False)
     username = forms.CharField(
         label="Nom d'utilisateur",
-        max_length=150,
+        max_length=100,
         validators=[validateur_nom_utilisateur],
-        help_text="Lettres, chiffres et underscore (_) uniquement. Pas d'espace ni d'accent.",
+        help_text="Lettres",
     )
 
     class Meta:
@@ -61,7 +61,6 @@ class InscriptionRecruteurForm(BootstrapFormMixin, UserCreationForm):
         if commit:
             utilisateur.save()
         return utilisateur
-
 
 class ProfilCandidatForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:

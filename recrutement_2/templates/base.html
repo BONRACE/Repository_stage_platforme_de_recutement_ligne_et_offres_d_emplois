@@ -103,13 +103,13 @@
                 bouton.type = 'button';
                 bouton.className = 'btn-toggle-mdp';
                 bouton.setAttribute('aria-label', 'Afficher le mot de passe');
-                bouton.innerHTML = '👁';
+                bouton.innerHTML = '●';
                 enveloppe.appendChild(bouton);
 
                 bouton.addEventListener('click', function () {
                     const visible = champ.type === 'text';
                     champ.type = visible ? 'password' : 'text';
-                    bouton.innerHTML = visible ? '👁' : '🙈';
+                    bouton.innerHTML = visible ? '●' : '○';
                     bouton.setAttribute('aria-label', visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
                 });
             });

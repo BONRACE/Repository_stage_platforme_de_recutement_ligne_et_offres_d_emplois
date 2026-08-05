@@ -1,12 +1,11 @@
 import json
-
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
-
+from django.core.mail import send_mail
 from .forms import OffreForm, CandidatureForm, RechercheOffreForm
 from .models import Offre, Candidature
 
@@ -121,10 +120,29 @@ def postuler(request, pk):
         messages.warning(request, "Vous avez déjà postulé à cette offre.")
         return redirect('detail_offre', pk=pk)
 
+    profil = getattr(request.user, 'profil_candidat', None)
+
     if request.method == 'POST':
         form = CandidatureForm(request.POST, request.FILES)
         if form.is_valid():
             candidature = form.save(commit=False)
+            cv_uploade = form.cleaned_data.get('cv')
+
+            if cv_uploade:
+                # Le candidat a fourni un CV pour cette candidature précise
+                candidature.cv = cv_uploade
+                # Si son profil n'a pas encore de CV, on l'enregistre aussi là-bas
+                if profil and not profil.cv:
+                    profil.cv = cv_uploade
+                    profil.save(update_fields=['cv'])
+            elif profil and profil.cv:
+                # Aucun fichier fourni ici : on reprend automatiquement le CV du profil
+                candidature.cv = profil.cv
+            else:
+                # Ni fichier fourni, ni CV dans le profil
+                messages.error(request, "Merci de joindre un CV : vous n'en avez aucun enregistré dans votre profil.")
+                return render(request, 'offres/postuler.html', {'form': form, 'offre': offre})
+
             candidature.offre = offre
             candidature.candidat = request.user
             candidature.save()
@@ -148,7 +166,7 @@ def mes_candidatures(request):
 
 # ---------------------------------------------------------------------
 # CÔTÉ RECRUTEUR
-# ---------------------------------------------------------------------
+#----------------------------------------------------------------------
 
 def _verifier_recruteur(request):
     if not request.user.est_recruteur:
@@ -188,6 +206,40 @@ def candidatures_recruteur(request):
     })
 
 
+def _envoyer_mail_statut_candidature(candidature):
+    """Envoie un email au candidat quand sa candidature est acceptée ou refusée."""
+    candidat_nom = candidature.candidat.get_full_name() or candidature.candidat.username
+    offre_titre = candidature.offre.titre
+
+    if candidature.statut == Candidature.Statut.ACCEPTEE:
+        sujet = f"Votre candidature pour \"{offre_titre}\" a été acceptée !"
+        message = (
+            f"Bonjour {candidat_nom},\n\n"
+            f"Excellente nouvelle : votre candidature pour le poste \"{offre_titre}\" a été acceptée.\n\n"
+            f"L'équipe recruteur reviendra vers vous prochainement pour la suite du processus.\n\n"
+            f"— L'équipe JobBoard Bénin"
+        )
+    elif candidature.statut == Candidature.Statut.REFUSEE:
+        sujet = f"Réponse à votre candidature pour \"{offre_titre}\""
+        message = (
+            f"Bonjour {candidat_nom},\n\n"
+            f"Nous vous remercions pour l'intérêt porté au poste \"{offre_titre}\".\n"
+            f"Après examen, nous avons le regret de vous informer que votre candidature n'a pas été retenue cette fois-ci.\n\n"
+            f"Nous vous encourageons à consulter nos autres offres.\n\n"
+            f"— L'équipe JobBoard Bénin"
+        )
+    else:
+        return  # pas de mail pour les autres statuts (en_attente, vue, etc.)
+
+    send_mail(
+        subject=sujet,
+        message=message,
+        from_email=None,  # utilise DEFAULT_FROM_EMAIL défini dans settings.py
+        recipient_list=[candidature.candidat.email],
+        fail_silently=True,  # évite un crash si l'email échoue, on garde l'app fonctionnelle
+
+    )
+    
 @login_required
 def changer_statut_candidature(request, pk, statut):
     """Accepter ou refuser une candidature en un clic, depuis n'importe quelle liste."""
@@ -199,6 +251,7 @@ def changer_statut_candidature(request, pk, statut):
     elif request.method == 'POST':
         candidature.statut = statut
         candidature.save(update_fields=['statut', 'date_maj_statut'])
+        _envoyer_mail_statut_candidature(candidature)
         if statut == Candidature.Statut.ACCEPTEE:
             messages.success(request, f"Candidature de {candidature.candidat.get_full_name() or candidature.candidat.username} acceptée.")
         elif statut == Candidature.Statut.REFUSEE:
@@ -208,7 +261,6 @@ def changer_statut_candidature(request, pk, statut):
 
     suivant = request.POST.get('next') or request.META.get('HTTP_REFERER') or 'candidatures_recruteur'
     return redirect(suivant)
-
 
 @login_required
 def creer_offre(request):
@@ -265,7 +317,6 @@ def candidatures_offre(request, pk):
     candidatures = offre.candidatures.select_related('candidat')
     return render(request, 'offres/candidatures_offre.html', {'offre': offre, 'candidatures': candidatures})
 
-
 @login_required
 def detail_candidature(request, pk):
     _verifier_recruteur(request)
@@ -276,6 +327,7 @@ def detail_candidature(request, pk):
         if nouveau_statut in dict(Candidature.Statut.choices):
             candidature.statut = nouveau_statut
             candidature.save(update_fields=['statut', 'date_maj_statut'])
+            _envoyer_mail_statut_candidature(candidature)
             messages.success(request, "Statut de la candidature mis à jour.")
             return redirect('detail_candidature', pk=pk)
 

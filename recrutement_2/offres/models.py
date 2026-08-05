@@ -2,9 +2,80 @@ from django.conf import settings
 from django.db import models
 from django.urls import reverse
 
+SECTEURS_ACTIVITE = [
+    ('', 'Selectionnez un secteur'),
+    ('informatique', 'Informatique(Numerique)'),
+    ('telecommunications', 'Telecommunications'),
+    ('banque_finance', 'Banque(Finance)'),
+    ('assurance', 'Assurance'),
+    ('commerce_vente', 'Commerce(Vente)'),
+    ('marketing_communication', 'Marketing(Communication)'),
+    ('btp_construction', 'BTP(Construction)'),
+    ('agriculture_agroalimentaire', 'Agriculture(Agroalimentaire)'),
+    ('sante', 'Sante'),
+    ('education_formation', 'Education(Formation)'),
+    ('transport_logistique', 'Transport(Logistique)'),
+    ('energie', 'Energie'),
+    ('industrie', 'Industrie(Production)'),
+    ('tourisme_hotellerie', 'Tourisme(Hotellerie)'),
+    ('juridique', 'Juridique'),
+    ('ressources_humaines', 'Ressources Humaines'),
+    ('administration_publique', 'Administration publique'),
+    ('ong_developpement', 'ONG(Developpement)'),
+    ('art_culture', 'Art(Culture)'),
+    ('media_audiovisuel', 'Media(Audiovisuel)'),
+    ('immobilier', 'Immobilier'),
+    ('artisanat', 'Artisanat'),
+    ('environnement', 'Environnement'),
+    ('securite', 'Securite'),
+    ('autre', 'Autre'),
+]
+
+VILLES_BENIN = [
+    ('', 'Selectionnez une ville'),
+    ('Cotonou', 'Cotonou'),
+    ('Porto-Novo', 'Porto-Novo'),
+    ('Parakou', 'Parakou'),
+    ('Djougou', 'Djougou'),
+    ('Bohicon', 'Bohicon'),
+    ('Abomey', 'Abomey'),
+    ('Kandi', 'Kandi'),
+    ('Ouidah', 'Ouidah'),
+    ('Natitingou', 'Natitingou'),
+    ('Lokossa', 'Lokossa'),
+    ('Pobe', 'Pobe'),
+    ('Ketou', 'Ketou'),
+    ('Save', 'Save'),
+    ('Nikki', 'Nikki'),
+    ('Tchaourou', 'Tchaourou'),
+    ('Malanville', 'Malanville'),
+    ('Come', 'Come'),
+    ('Aplahoue', 'Aplahoue'),
+    ('Dogbo', 'Dogbo'),
+    ('Dassa-Zoume', 'Dassa-Zoume'),
+    ('Bassila', 'Bassila'),
+    ('Banikoara', 'Banikoara'),
+    ('Sakete', 'Sakete'),
+    ('Grand-Popo', 'Grand-Popo'),
+    ('Athieme', 'Athieme'),
+    ('Cove', 'Cove'),
+    ('Ifangni', 'Ifangni'),
+    ('Seme-Podji', 'Seme-Podji'),
+    ('Allada', 'Allada'),
+    ('Kpomasse', 'Kpomasse'),
+    ('Toffo', 'Toffo'),
+    ('Zogbodomey', 'Zogbodomey'),
+    ('Za-Kpota', 'Za-Kpota'),
+    ('Adjarra', 'Adjarra'),
+    ('Avrankou', 'Avrankou'),
+    ('Bopa', 'Bopa'),
+    ('Houeyogbe', 'Houeyogbe'),
+    ('Klouekanme', 'Klouekanme'),
+]
+
 
 class Offre(models.Model):
-    """Offre d'emploi publiée par un recruteur."""
+    """Offre d'emploi publiee par un recruteur."""
 
     class TypeContrat(models.TextChoices):
         CDI = 'CDI', 'CDI'
@@ -15,7 +86,7 @@ class Offre(models.Model):
 
     class Statut(models.TextChoices):
         ACTIVE = 'active', 'Active'
-        CLOTUREE = 'cloturee', 'Clôturée'
+        CLOTUREE = 'cloturee', 'Cloturee'
 
     recruteur = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='offres'
@@ -23,10 +94,19 @@ class Offre(models.Model):
     titre = models.CharField(max_length=200)
     description = models.TextField()
     competences_requises = models.TextField(
-        blank=True, help_text="Séparez les compétences par des virgules"
+        blank=True, help_text="Separez les competences par des virgules"
     )
-    ville = models.CharField(max_length=100)
-    secteur = models.CharField(max_length=100, blank=True)
+    ville = models.CharField(
+        max_length=100,
+        choices=VILLES_BENIN,
+        verbose_name="Ville"
+    )
+    secteur = models.CharField(
+        max_length=100,
+        choices=SECTEURS_ACTIVITE,
+        blank=True,
+        verbose_name="Secteur d'activite"
+    )
     type_contrat = models.CharField(
         max_length=15, choices=TypeContrat.choices, default=TypeContrat.CDI
     )
@@ -55,13 +135,13 @@ class Offre(models.Model):
 
 
 class Candidature(models.Model):
-    """Candidature d'un candidat à une offre."""
+    """Candidature d'un candidat a une offre."""
 
     class Statut(models.TextChoices):
         EN_ATTENTE = 'en_attente', 'En attente'
         VUE = 'vue', 'Vue'
-        ACCEPTEE = 'acceptee', 'Acceptée'
-        REFUSEE = 'refusee', 'Refusée'
+        ACCEPTEE = 'acceptee', 'Acceptee'
+        REFUSEE = 'refusee', 'Refusee'
 
     offre = models.ForeignKey(Offre, on_delete=models.CASCADE, related_name='candidatures')
     candidat = models.ForeignKey(
@@ -75,7 +155,7 @@ class Candidature(models.Model):
 
     class Meta:
         ordering = ['-date_candidature']
-        unique_together = ['offre', 'candidat']  # un candidat ne postule qu'une fois par offre
+        unique_together = ['offre', 'candidat']
 
     def __str__(self):
         return f"{self.candidat} -> {self.offre}"

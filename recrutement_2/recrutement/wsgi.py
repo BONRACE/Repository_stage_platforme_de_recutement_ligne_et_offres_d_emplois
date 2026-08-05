@@ -1,5 +1,5 @@
 """
-WSGI config for recrutement project.
+11;rgb:3030/0a0a/2424WSGI config for recrutement project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 
@@ -14,3 +14,5 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'recrutement.settings')
 
 application = get_wsgi_application()
+# Ajoutez cette ligne pour Vercel :
+app = application
