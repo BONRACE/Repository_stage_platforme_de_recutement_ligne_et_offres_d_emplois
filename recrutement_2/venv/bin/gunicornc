@@ -1,0 +1,10 @@
+#!/bin/sh
+'''exec' /home/kpangon-bonrace/projet_de_stages/Repository_stage_platforme_de_recutement_ligne_et_offres_d_emplois/recrutement_2/venv/bin/python3 "$0" "$@"
+' '''
+# -*- coding: utf-8 -*-
+import re
+import sys
+from gunicorn.ctl.cli import main
+if __name__ == '__main__':
+    sys.argv[0] = re.sub(r'(-script\.pyw|\.exe)?$', '', sys.argv[0])
+    sys.exit(main())

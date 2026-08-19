@@ -68,9 +68,24 @@ class Utilisateur(AbstractUser):
         validators=[validateur_nom_utilisateur],
         error_messages={'unique': "Ce nom d'utilisateur est déjà pris."},
     )
+    # Un même email ne doit pouvoir créer qu'UN SEUL compte, quel que soit le rôle
+    # (candidat ou recruteur). L'unicité est imposée au niveau base de données.
+    email = models.EmailField(
+        'adresse email',
+        unique=True,
+        blank=False,
+        error_messages={'unique': "Un compte existe déjà avec cette adresse email."},
+    )
     role = models.CharField(max_length=10, choices=Role.choices)
     telephone = models.CharField(max_length=20, blank=True)
     nom_entreprise = models.CharField(max_length=150, blank=True)
+
+    def save(self, *args, **kwargs):
+        # Normalisation : évite que "Test@Mail.com" et "test@mail.com"
+        # soient traités comme deux emails différents.
+        if self.email:
+            self.email = self.email.strip().lower()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.get_full_name() or self.username} ({self.get_role_display()})"

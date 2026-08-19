@@ -12,7 +12,23 @@ class BootstrapFormMixin:
             field.widget.attrs['class'] = (existing + ' form-control').strip()
 
 
-class InscriptionCandidatForm(BootstrapFormMixin, UserCreationForm):
+class EmailUniqueMixin:
+    """
+    Vérifie qu'aucun compte (candidat OU recruteur) n'existe déjà avec cet
+    email. Un même email ne peut donc jamais servir à créer deux comptes,
+    peu importe le rôle choisi.
+    """
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if Utilisateur.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "Un compte existe déjà avec cette adresse email. "
+                "Connectez-vous ou utilisez une autre adresse."
+            )
+        return email
+
+
+class InscriptionCandidatForm(BootstrapFormMixin, EmailUniqueMixin, UserCreationForm):
     email = forms.EmailField(required=True)
     first_name = forms.CharField(label="Prénom", max_length=100, required=True)
     last_name = forms.CharField(label="Nom", max_length=100, required=True)
@@ -38,7 +54,7 @@ class InscriptionCandidatForm(BootstrapFormMixin, UserCreationForm):
         return utilisateur
 
 
-class InscriptionRecruteurForm(BootstrapFormMixin, UserCreationForm):
+class InscriptionRecruteurForm(BootstrapFormMixin, EmailUniqueMixin, UserCreationForm):
     email = forms.EmailField(required=True)
     nom_entreprise = forms.CharField(label="Nom de l'entreprise", max_length=150, required=True)
     telephone = forms.CharField(max_length=10, required=False)
