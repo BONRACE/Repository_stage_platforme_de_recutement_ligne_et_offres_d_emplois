@@ -32,6 +32,11 @@ class InscriptionCandidatForm(BootstrapFormMixin, EmailUniqueMixin, UserCreation
     email = forms.EmailField(required=True)
     first_name = forms.CharField(label="Prénom", max_length=100, required=True)
     last_name = forms.CharField(label="Nom", max_length=100, required=True)
+    sexe = forms.ChoiceField(
+        label="Sexe",
+        choices=Utilisateur.Sexe.choices,
+        required=True,
+    )
     telephone = forms.CharField(max_length=10, required=False)
     username = forms.CharField(
         label="Nom d'utilisateur",
@@ -42,11 +47,12 @@ class InscriptionCandidatForm(BootstrapFormMixin, EmailUniqueMixin, UserCreation
 
     class Meta:
         model = Utilisateur
-        fields = ['username', 'first_name', 'last_name', 'email', 'telephone', 'password1', 'password2']
+        fields = ['username', 'first_name', 'last_name', 'sexe', 'email', 'telephone', 'password1', 'password2']
 
     def save(self, commit=True):
         utilisateur = super().save(commit=False)
         utilisateur.role = Utilisateur.Role.CANDIDAT
+        utilisateur.sexe = self.cleaned_data['sexe']
         utilisateur.telephone = self.cleaned_data.get('telephone', '')
         if commit:
             utilisateur.save()
@@ -57,6 +63,11 @@ class InscriptionCandidatForm(BootstrapFormMixin, EmailUniqueMixin, UserCreation
 class InscriptionRecruteurForm(BootstrapFormMixin, EmailUniqueMixin, UserCreationForm):
     email = forms.EmailField(required=True)
     nom_entreprise = forms.CharField(label="Nom de l'entreprise", max_length=150, required=True)
+    sexe = forms.ChoiceField(
+        label="Sexe",
+        choices=Utilisateur.Sexe.choices,
+        required=True,
+    )
     telephone = forms.CharField(max_length=10, required=False)
     username = forms.CharField(
         label="Nom d'utilisateur",
@@ -67,11 +78,12 @@ class InscriptionRecruteurForm(BootstrapFormMixin, EmailUniqueMixin, UserCreatio
 
     class Meta:
         model = Utilisateur
-        fields = ['username', 'nom_entreprise', 'email', 'telephone', 'password1', 'password2']
+        fields = ['username', 'nom_entreprise', 'sexe', 'email', 'telephone', 'password1', 'password2']
 
     def save(self, commit=True):
         utilisateur = super().save(commit=False)
         utilisateur.role = Utilisateur.Role.RECRUTEUR
+        utilisateur.sexe = self.cleaned_data['sexe']
         utilisateur.nom_entreprise = self.cleaned_data['nom_entreprise']
         utilisateur.telephone = self.cleaned_data.get('telephone', '')
         if commit:

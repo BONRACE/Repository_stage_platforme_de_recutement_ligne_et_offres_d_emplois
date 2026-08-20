@@ -61,6 +61,10 @@ class Utilisateur(AbstractUser):
         CANDIDAT = 'candidat', 'Candidat'
         RECRUTEUR = 'recruteur', 'Recruteur'
 
+    class Sexe(models.TextChoices):
+        HOMME = 'homme', 'Homme'
+        FEMME = 'femme', 'Femme'
+
     username = models.CharField(
         max_length=150,
         unique=True,
@@ -77,6 +81,7 @@ class Utilisateur(AbstractUser):
         error_messages={'unique': "Un compte existe déjà avec cette adresse email."},
     )
     role = models.CharField(max_length=10, choices=Role.choices)
+    sexe = models.CharField(max_length=10, choices=Sexe.choices)
     telephone = models.CharField(max_length=20, blank=True)
     nom_entreprise = models.CharField(max_length=150, blank=True)
 

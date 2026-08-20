@@ -16,19 +16,19 @@ def accueil(request):
     contexte = {
         'dernieres_offres': dernieres_offres,
         'nb_offres_actives': Offre.objects.filter(statut=Offre.Statut.ACTIVE).count(),
-        'nb_candidats': Utilisateur.objects.filter(role=Utilisateur.Role.CANDIDAT).count(),
-        'nb_recruteurs': Utilisateur.objects.filter(role=Utilisateur.Role.RECRUTEUR).count(),
+        'nb_hommes': Utilisateur.objects.filter(sexe=Utilisateur.Sexe.HOMME).count(),
+        'nb_femmes': Utilisateur.objects.filter(sexe=Utilisateur.Sexe.FEMME).count(),
         'nb_candidatures': Candidature.objects.count(),
     }
     return render(request, 'offres/accueil.html', contexte)
 
 
 def statistiques(request):
-    """Page de statistiques : candidats, recruteurs et candidatures, basée sur la base de données."""
+    """Page de statistiques : répartition hommes/femmes, offres et candidatures, basée sur la base de données."""
     Utilisateur = get_user_model()
 
-    nb_candidats = Utilisateur.objects.filter(role=Utilisateur.Role.CANDIDAT).count()
-    nb_recruteurs = Utilisateur.objects.filter(role=Utilisateur.Role.RECRUTEUR).count()
+    nb_hommes = Utilisateur.objects.filter(sexe=Utilisateur.Sexe.HOMME).count()
+    nb_femmes = Utilisateur.objects.filter(sexe=Utilisateur.Sexe.FEMME).count()
     nb_offres_actives = Offre.objects.filter(statut=Offre.Statut.ACTIVE).count()
     nb_offres_cloturees = Offre.objects.filter(statut=Offre.Statut.CLOTUREE).count()
 
@@ -45,8 +45,8 @@ def statistiques(request):
     )[:5]
 
     context = {
-        'nb_candidats': nb_candidats,
-        'nb_recruteurs': nb_recruteurs,
+        'nb_hommes': nb_hommes,
+        'nb_femmes': nb_femmes,
         'nb_offres_actives': nb_offres_actives,
         'nb_offres_cloturees': nb_offres_cloturees,
         'total_candidatures': total_candidatures,
@@ -55,8 +55,8 @@ def statistiques(request):
         'offres_classees': offres_classees,
         # Données prêtes pour Chart.js (sérialisées en JSON)
         'donnees_utilisateurs_json': json.dumps({
-            'labels': ['Candidats', 'Recruteurs'],
-            'data': [nb_candidats, nb_recruteurs],
+            'labels': ['Hommes', 'Femmes'],
+            'data': [nb_hommes, nb_femmes],
         }),
         'donnees_statuts_json': json.dumps({
             'labels': ['En attente', 'Vue', 'Acceptée', 'Refusée'],
