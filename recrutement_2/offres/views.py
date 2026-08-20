@@ -1,4 +1,5 @@
 import json
+import logging
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -8,6 +9,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.core.mail import send_mail
 from .forms import OffreForm, CandidatureForm, RechercheOffreForm
 from .models import Offre, Candidature
+
+logger = logging.getLogger(__name__)
 
 
 def accueil(request):
@@ -231,15 +234,26 @@ def _envoyer_mail_statut_candidature(candidature):
     else:
         return  # pas de mail pour les autres statuts (en_attente, vue, etc.)
 
-    send_mail(
-        subject=sujet,
-        message=message,
-        from_email=None,  # utilise DEFAULT_FROM_EMAIL défini dans settings.py
-        recipient_list=[candidature.candidat.email],
-        fail_silently=True,  # évite un crash si l'email échoue, on garde l'app fonctionnelle
+    try:
+        send_mail(
+            subject=sujet,
+            message=message,
+            from_email=None,  # utilise DEFAULT_FROM_EMAIL défini dans settings.py
+            recipient_list=[candidature.candidat.email],
+            fail_silently=False,
+        )
+        return True
+    except Exception as erreur:
+        # On logue l'erreur réelle (SMTP mal configuré, etc.) au lieu de la
+        # cacher silencieusement : ça permet de diagnostiquer le problème
+        # au lieu de croire que l'email est parti alors que non.
+        logger.error(
+            "Échec d'envoi de l'email de statut pour la candidature #%s (%s) : %s",
+            candidature.pk, candidature.candidat.email, erreur,
+        )
+        return False
 
-    )
-    
+
 @login_required
 def changer_statut_candidature(request, pk, statut):
     """Accepter ou refuser une candidature en un clic, depuis n'importe quelle liste."""
@@ -251,13 +265,22 @@ def changer_statut_candidature(request, pk, statut):
     elif request.method == 'POST':
         candidature.statut = statut
         candidature.save(update_fields=['statut', 'date_maj_statut'])
-        _envoyer_mail_statut_candidature(candidature)
+        email_envoye = _envoyer_mail_statut_candidature(candidature)
+        nom_candidat = candidature.candidat.get_full_name() or candidature.candidat.username
         if statut == Candidature.Statut.ACCEPTEE:
-            messages.success(request, f"Candidature de {candidature.candidat.get_full_name() or candidature.candidat.username} acceptée.")
+            messages.success(request, f"Candidature de {nom_candidat} acceptée.")
         elif statut == Candidature.Statut.REFUSEE:
-            messages.info(request, f"Candidature de {candidature.candidat.get_full_name() or candidature.candidat.username} refusée.")
+            messages.info(request, f"Candidature de {nom_candidat} refusée.")
         else:
             messages.success(request, "Statut de la candidature mis à jour.")
+
+        if statut in (Candidature.Statut.ACCEPTEE, Candidature.Statut.REFUSEE) and not email_envoye:
+            messages.warning(
+                request,
+                "Le statut a bien été mis à jour, mais l'email de "
+                "notification n'a pas pu être envoyé au candidat "
+                "(problème de configuration email)."
+            )
 
     suivant = request.POST.get('next') or request.META.get('HTTP_REFERER') or 'candidatures_recruteur'
     return redirect(suivant)
@@ -327,8 +350,15 @@ def detail_candidature(request, pk):
         if nouveau_statut in dict(Candidature.Statut.choices):
             candidature.statut = nouveau_statut
             candidature.save(update_fields=['statut', 'date_maj_statut'])
-            _envoyer_mail_statut_candidature(candidature)
+            email_envoye = _envoyer_mail_statut_candidature(candidature)
             messages.success(request, "Statut de la candidature mis à jour.")
+            if nouveau_statut in (Candidature.Statut.ACCEPTEE, Candidature.Statut.REFUSEE) and not email_envoye:
+                messages.warning(
+                    request,
+                    "Le statut a bien été mis à jour, mais l'email de "
+                    "notification n'a pas pu être envoyé au candidat "
+                    "(problème de configuration email)."
+                )
             return redirect('detail_candidature', pk=pk)
 
     return render(request, 'offres/detail_candidature.html', {'candidature': candidature})

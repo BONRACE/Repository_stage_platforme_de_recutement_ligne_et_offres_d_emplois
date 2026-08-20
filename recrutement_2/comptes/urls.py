@@ -16,12 +16,7 @@ urlpatterns = [
     # --- Mot de passe oublié ---
     path(
         'mot-de-passe-oublie/',
-        auth_views.PasswordResetView.as_view(
-            template_name='comptes/mot_de_passe_oublie.html',
-            email_template_name='comptes/email/reinitialisation_email.txt',
-            subject_template_name='comptes/email/reinitialisation_sujet.txt',
-            success_url=reverse_lazy('mot_de_passe_oublie_envoye'),
-        ),
+        views.MotDePasseOublieView.as_view(),
         name='mot_de_passe_oublie',
     ),
     path(
