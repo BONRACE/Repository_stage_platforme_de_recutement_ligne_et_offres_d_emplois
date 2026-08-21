@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}Statistiques des offres - JobBoard Bénin{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Statistiques des offres d'emploi</h1>
+
+<!-- Chiffres clés -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="fs-2 fw-bold" style="color:#0B4A32;">{{ nb_offres_total }}</div>
+            <div class="text-muted">Offres publiées</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="fs-2 fw-bold" style="color:#0B4A32;">{{ nb_offres_actives }}</div>
+            <div class="text-muted">Offres actives</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="fs-2 fw-bold text-muted">{{ nb_offres_cloturees }}</div>
+            <div class="text-muted">Offres clôturées</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="fs-2 fw-bold" style="color:#D4A62F;">{{ total_candidatures }}</div>
+            <div class="text-muted">Candidatures reçues</div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h6 class="text-center mb-3">Offres par type de contrat</h6>
+            <canvas id="graphContrat"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h6 class="text-center mb-3">Offres par secteur d'activité</h6>
+            <canvas id="graphSecteur"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h6 class="text-center mb-3">Offres par ville (top 6)</h6>
+            <canvas id="graphVille"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 mx-auto">
+        <div class="card shadow-sm p-3 h-100">
+            <h6 class="text-center mb-3">Candidatures par statut</h6>
+            <canvas id="graphStatuts"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Classement des offres -->
+<div class="card shadow-sm p-3">
+    <h5 class="mb-3">Classement des offres les plus demandées</h5>
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Offre</th>
+                <th>Ville</th>
+                <th>Type de contrat</th>
+                <th>Candidatures reçues</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for offre in offres_classees %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><a href="{% url 'detail_offre' offre.pk %}">{{ offre.titre }}</a></td>
+                <td>{{ offre.ville }}</td>
+                <td>{{ offre.get_type_contrat_display }}</td>
+                <td><span class="badge bg-primary">{{ offre.nb_candidatures }}</span></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-muted">Aucune offre pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    const donneesContrat = {{ donnees_contrat_json|safe }};
+    const donneesSecteur = {{ donnees_secteur_json|safe }};
+    const donneesVille = {{ donnees_ville_json|safe }};
+    const donneesStatuts = {{ donnees_statuts_json|safe }};
+
+    const palette = ['#0B4A32', '#D4A62F', '#8896C4', '#5B6472', '#28a745', '#dc3545', '#17a2b8', '#6f42c1', '#fd7e14'];
+
+    new Chart(document.getElementById('graphContrat'), {
+        type: 'doughnut',
+        data: {
+            labels: donneesContrat.labels,
+            datasets: [{
+                data: donneesContrat.data,
+                backgroundColor: palette,
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('graphSecteur'), {
+        type: 'bar',
+        data: {
+            labels: donneesSecteur.labels,
+            datasets: [{
+                label: 'Offres',
+                data: donneesSecteur.data,
+                backgroundColor: '#0B4A32',
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+
+    new Chart(document.getElementById('graphVille'), {
+        type: 'pie',
+        data: {
+            labels: donneesVille.labels,
+            datasets: [{
+                data: donneesVille.data,
+                backgroundColor: palette,
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('graphStatuts'), {
+        type: 'bar',
+        data: {
+            labels: donneesStatuts.labels,
+            datasets: [{
+                label: 'Candidatures',
+                data: donneesStatuts.data,
+                backgroundColor: ['#8896C4', '#5B6472', '#28a745', '#dc3545'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+</script>
+{% endblock %}
